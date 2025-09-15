@@ -1,0 +1,68 @@
+# Multi-language development environment for students
+FROM ubuntu:22.04
+
+# Set non-interactive mode
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install basic dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    vim \
+    nano \
+    build-essential \
+    gcc \
+    g++ \
+    make \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js and npm
+RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs
+
+# Install Java
+RUN apt-get update && apt-get install -y \
+    openjdk-17-jdk \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install additional languages and tools
+RUN apt-get update && apt-get install -y \
+    golang-go \
+    rustc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install popular Python packages
+RUN pip3 install \
+    numpy \
+    pandas \
+    matplotlib \
+    requests \
+    flask \
+    django
+
+# Install popular Node.js packages globally
+RUN npm install -g \
+    typescript \
+    @types/node \
+    nodemon \
+    express
+
+# Set working directory
+WORKDIR /workspace
+
+# Create a non-root user for security
+RUN useradd -m -s /bin/bash student && \
+    chown -R student:student /workspace
+
+USER student
+
+# Keep container running
+CMD ["tail", "-f", "/dev/null"]

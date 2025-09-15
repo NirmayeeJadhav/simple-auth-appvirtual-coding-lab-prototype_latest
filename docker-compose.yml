@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # Build the student environment image
+  student-env:
+    build:
+      context: .
+      dockerfile: Dockerfile.student
+    image: virtual-labs-student:latest
+    # This service just builds the image and exits
+    command: "echo 'Student environment image built'"
+    
+  # Backend API server
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # Allow backend to create containers
+      - /tmp/virtual_labs_workspaces:/tmp/virtual_labs_workspaces  # Shared workspace
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - student-env
+    command: uvicorn main_docker:app --host 0.0.0.0 --port 8000 --reload
+
+  # Frontend React app  
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../frontend/src:/app/src  # Hot reload for development
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    depends_on:
+      - backend
